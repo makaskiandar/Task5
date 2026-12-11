@@ -8,13 +8,17 @@ function ProductCard({ product }) {
   const { addToCart } = useCart();
 
   const originalPrice = product.price;
-  const discountedPrice = Math.round(originalPrice * 0.9);
+
+  const discountedPrice =
+    product.discountedPrice ??
+    Math.round(originalPrice * 0.9);
 
   const formatPrice = (price) =>
     `PKR ${price.toLocaleString("en-PK")}`;
 
   return (
-    <div className="group bg-white">
+    <div className="group bg-white rounded-2xl overflow-hidden border border-[#eee5d9] shadow-sm hover:shadow-xl transition duration-300">
+
       <div className="relative overflow-hidden aspect-[3/4] bg-[#eee9e1]">
         <img
           src={product.image}
@@ -29,16 +33,23 @@ function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="text-center px-3 py-5">
+      <div className="px-5 py-5">
+
         <p className="text-[#ad8950] text-[10px] tracking-[2px] mb-2">
           {product.category}
         </p>
 
-        <h3 className="font-serif text-lg text-[#292929] mb-3">
+        <h3 className="font-serif text-lg text-[#292929] mb-2">
           {product.name}
         </h3>
 
-        <div className="flex items-center justify-center gap-3 mb-5">
+        {product.description && (
+          <p className="text-gray-500 text-xs leading-5 mb-3">
+            {product.description}
+          </p>
+        )}
+
+        <div className="flex items-center gap-3 mb-5">
           {user ? (
             <>
               <span className="text-[#ad8950] font-semibold text-sm">

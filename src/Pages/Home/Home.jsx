@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Crown, X } from "lucide-react";
 
-import products from "../../data/products";
+import { useProducts } from "../../Context/ProductContext";
 import ProductCard from "../../Components/ProductCard/ProductCard";
 import { useAuth } from "../../Context/AuthContext";
 
 function Home() {
+    const { products } = useProducts();
   const { user, loading } = useAuth();
   const [showOffer, setShowOffer] = useState(false);
 

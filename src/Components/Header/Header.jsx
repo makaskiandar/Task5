@@ -1,17 +1,41 @@
 
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  ShoppingBag,
+  Menu,
+  X,
+  UploadCloud,
+} from "lucide-react";
+
 import { useAuth } from "../../Context/AuthContext";
 import { useCart } from "../../Context/CartContext";
+import { useProducts } from "../../Context/ProductContext";
+
 import CartDrawer from "../CartDrawer/CartDrawer";
+import UploadProductModal from "../UploadProductModal/UploadProductModal";
 
 function Header() {
   const { user, logout } = useAuth();
   const { cartCount } = useCart();
+  const { refreshProducts } = useProducts();
+
+  const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+
+  const openUpload = () => {
+    setMenuOpen(false);
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    setUploadOpen(true);
+  };
 
   const navItems = [
     { name: "HOME", path: "/" },
@@ -31,7 +55,6 @@ function Header() {
       <header className="w-full bg-[#252525] border-b border-[#927746] relative z-50">
         <div className="max-w-[1440px] mx-auto px-4 md:px-[5.5%] min-h-[76px] flex items-center justify-between gap-3">
 
-          {/* LOGO */}
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
@@ -51,7 +74,6 @@ function Header() {
             </div>
           </Link>
 
-          {/* DESKTOP NAV */}
           <nav className="hidden md:flex items-center gap-6 lg:gap-9">
             {navItems.map((item) => (
               <NavLink
@@ -65,8 +87,15 @@ function Header() {
             ))}
           </nav>
 
-          {/* RIGHT ACTIONS */}
           <div className="flex items-center gap-3 md:gap-5">
+
+            <button
+              onClick={openUpload}
+              className="hidden md:flex items-center gap-2 border border-[#927746] rounded-full px-4 py-3 text-[#d7bd88] text-[10px] font-bold tracking-[1.5px] hover:bg-[#c9a65e] hover:text-black transition"
+            >
+              <UploadCloud size={16} />
+              UPLOAD PRODUCT
+            </button>
 
             <button
               onClick={() => {
@@ -112,7 +141,6 @@ function Header() {
               </Link>
             )}
 
-            {/* MOBILE HAMBURGER */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation menu"
@@ -123,7 +151,6 @@ function Header() {
           </div>
         </div>
 
-        {/* MOBILE MENU */}
         {menuOpen && (
           <div className="md:hidden bg-[#1e1e1e] border-t border-[#705c38] px-6 py-6">
             <nav className="flex flex-col gap-6">
@@ -139,6 +166,14 @@ function Header() {
                 </NavLink>
               ))}
             </nav>
+
+            <button
+              onClick={openUpload}
+              className="flex items-center gap-3 mt-7 text-[#d7bd88] text-xs tracking-widest"
+            >
+              <UploadCloud size={17} />
+              UPLOAD PRODUCT
+            </button>
 
             <div className="border-t border-[#705c38] mt-6 pt-5">
               {user ? (
@@ -174,9 +209,15 @@ function Header() {
         )}
       </header>
 
-      {/* CART DRAWER */}
       {cartOpen && (
         <CartDrawer onClose={() => setCartOpen(false)} />
+      )}
+
+      {uploadOpen && (
+        <UploadProductModal
+          onClose={() => setUploadOpen(false)}
+          onSuccess={refreshProducts}
+        />
       )}
     </>
   );

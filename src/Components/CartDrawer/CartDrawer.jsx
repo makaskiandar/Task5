@@ -19,11 +19,13 @@ function CartDrawer({ onClose }) {
   const formatPrice = (price) =>
     `PKR ${price.toLocaleString("en-PK")}`;
 
-  const getPrice = (price) =>
-    user ? Math.round(price * 0.9) : price;
+  const getPrice = (item) =>
+  user
+    ? item.discountedPrice ?? Math.round(item.price * 0.9)
+    : item.price;
 
   const total = cartItems.reduce(
-    (sum, item) => sum + getPrice(item.price) * item.quantity,
+    (sum, item) => sum + getPrice(item) * item.quantity,
     0
   );
 
@@ -106,7 +108,7 @@ function CartDrawer({ onClose }) {
                       )}
 
                       <span className="text-[#ad8950] font-semibold text-xs">
-                        {formatPrice(getPrice(item.price))}
+                        {formatPrice(getPrice(item))}
                       </span>
                     </div>
 
