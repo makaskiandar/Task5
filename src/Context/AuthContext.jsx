@@ -1,28 +1,45 @@
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
+import { createContext, useContext, useEffect, useState } from "react";
 import { ID } from "appwrite";
-import { account } from "../lib/appwrite";
+import { account, teams, ADMIN_TEAM_ID } from "../lib/appwrite";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(true);
 
-  // Check existing login session
+  const checkAdminAccess = async () => {
+    try {
+      const response = await teams.list();
+
+      const adminMembership = response.teams.find(
+        (team) => team.$id === ADMIN_TEAM_ID
+      );
+
+      const admin = Boolean(adminMembership);
+      setIsAdmin(admin);
+      return admin;
+    } catch (error) {
+      console.error("Admin access check failed:", error);
+      setIsAdmin(false);
+    } finally {
+      setAdminLoading(false);
+    }
+  };
+
   useEffect(() => {
     const checkSession = async () => {
       try {
         const currentUser = await account.get();
         setUser(currentUser);
+        await checkAdminAccess();
       } catch (error) {
         setUser(null);
+        setIsAdmin(false);
+        setAdminLoading(false);
       } finally {
         setLoading(false);
       }
@@ -31,43 +48,48 @@ export function AuthProvider({ children }) {
     checkSession();
   }, []);
 
-  // Register new user
   const signup = async (name, email, password) => {
-    await account.create(
-      ID.unique(),
-      email,
-      password,
-      name
-    );
-
-    await account.createEmailPasswordSession(
-      email,
-      password
-    );
+    await account.create(ID.unique(), email, password, name);
+    await account.createEmailPasswordSession(email, password);
 
     const currentUser = await account.get();
     setUser(currentUser);
+    await checkAdminAccess();
 
     return currentUser;
   };
 
-  // Login existing user
   const login = async (email, password) => {
-    await account.createEmailPasswordSession(
-      email,
-      password
+  await account.createEmailPasswordSession(email, password);
+
+  const currentUser = await account.get();
+  setUser(currentUser);
+
+  let admin = false;
+
+  try {
+    const response = await teams.list();
+
+    admin = response.teams.some(
+      (team) => team.$id === ADMIN_TEAM_ID
     );
+  } catch (error) {
+    console.error("Team check failed:", error);
+  }
 
-    const currentUser = await account.get();
-    setUser(currentUser);
+  setIsAdmin(admin);
 
-    return currentUser;
+  return {
+    currentUser,
+    isAdmin: admin,
   };
+};
 
-  // Logout user
   const logout = async () => {
     await account.deleteSession("current");
     setUser(null);
+    setIsAdmin(false);
+    setAdminLoading(false);
   };
 
   return (
@@ -75,6 +97,8 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
+        isAdmin,
+        adminLoading,
         signup,
         login,
         logout,

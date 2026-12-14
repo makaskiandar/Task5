@@ -20,8 +20,8 @@ function Login() {
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate("/");
+      const result = await login(email, password);
+navigate(result.isAdmin ? "/admin" : "/");
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
     } finally {
