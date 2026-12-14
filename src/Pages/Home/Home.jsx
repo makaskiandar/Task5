@@ -25,6 +25,10 @@ function Home() {
       "mahi-welcome-offer-shown"
     );
 
+
+
+
+    
     if (!alreadyShown) {
       setShowOffer(true);
       sessionStorage.setItem("mahi-welcome-offer-shown", "true");
