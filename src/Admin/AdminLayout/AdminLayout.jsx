@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   X,
+   Package,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../../Context/AuthContext";
@@ -19,6 +20,7 @@ function AdminLayout() {
 
   const links = [
     { name: "Dashboard", path: "/admin", icon: LayoutDashboard },
+    { name: "My Products", path: "/admin/products", icon: Package },
     { name: "All Users", path: "/admin/users", icon: Users },
     { name: "All Orders", path: "/admin/orders", icon: ShoppingBag },
   ];

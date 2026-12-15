@@ -5,7 +5,7 @@ import {
   ShoppingBag,
   Menu,
   X,
-  UploadCloud,
+
 } from "lucide-react";
 
 import { useAuth } from "../../Context/AuthContext";
@@ -13,29 +13,17 @@ import { useCart } from "../../Context/CartContext";
 import { useProducts } from "../../Context/ProductContext";
 
 import CartDrawer from "../CartDrawer/CartDrawer";
-import UploadProductModal from "../UploadProductModal/UploadProductModal";
 
 function Header() {
   const { user, logout } = useAuth();
   const { cartCount } = useCart();
-  const { refreshProducts } = useProducts();
 
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const [uploadOpen, setUploadOpen] = useState(false);
 
-  const openUpload = () => {
-    setMenuOpen(false);
 
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-
-    setUploadOpen(true);
-  };
 
   const navItems = [
     { name: "HOME", path: "/" },
@@ -89,13 +77,7 @@ function Header() {
 
           <div className="flex items-center gap-3 md:gap-5">
 
-            <button
-              onClick={openUpload}
-              className="hidden md:flex items-center gap-2 border border-[#927746] rounded-full px-4 py-3 text-[#d7bd88] text-[10px] font-bold tracking-[1.5px] hover:bg-[#c9a65e] hover:text-black transition"
-            >
-              <UploadCloud size={16} />
-              UPLOAD PRODUCT
-            </button>
+            
 
             <button
               onClick={() => {
@@ -167,13 +149,7 @@ function Header() {
               ))}
             </nav>
 
-            <button
-              onClick={openUpload}
-              className="flex items-center gap-3 mt-7 text-[#d7bd88] text-xs tracking-widest"
-            >
-              <UploadCloud size={17} />
-              UPLOAD PRODUCT
-            </button>
+           
 
             <div className="border-t border-[#705c38] mt-6 pt-5">
               {user ? (
@@ -213,12 +189,7 @@ function Header() {
         <CartDrawer onClose={() => setCartOpen(false)} />
       )}
 
-      {uploadOpen && (
-        <UploadProductModal
-          onClose={() => setUploadOpen(false)}
-          onSuccess={refreshProducts}
-        />
-      )}
+     
     </>
   );
 }

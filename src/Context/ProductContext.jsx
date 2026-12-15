@@ -1,11 +1,14 @@
+
 import {
   createContext,
   useContext,
   useEffect,
   useState,
+  useCallback,
 } from "react";
 
-import productsData from "../data/products";
+import { Query } from "appwrite";
+
 import {
   tablesDB,
   storage,
@@ -17,19 +20,19 @@ import {
 const ProductContext = createContext();
 
 export function ProductProvider({ children }) {
-  const [products, setProducts] = useState(productsData);
+  const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
-  const refreshProducts = async () => {
+  const refreshProducts = useCallback(async () => {
     try {
       const response = await tablesDB.listRows({
         databaseId: DATABASE_ID,
         tableId: PRODUCTS_TABLE_ID,
-        queries: [],
+        queries: [Query.limit(100)],
         total: false,
       });
 
-      const uploadedProducts = response.rows.map((row) => ({
+      const allProducts = response.rows.map((row) => ({
         id: row.$id,
         name: row.name,
         category: row.category,
@@ -37,28 +40,34 @@ export function ProductProvider({ children }) {
         price: row.price,
         discountedPrice: row.discountedPrice,
         imageId: row.imageId,
-        image: storage.getFileView({
+        image: row.imageUrl || storage.getFileView({
           bucketId: BUCKET_ID,
           fileId: row.imageId,
         }),
+        isVisible: row.isVisible !== false,
       }));
 
-      setProducts([...productsData, ...uploadedProducts]);
+      setProducts(allProducts);
     } catch (error) {
-      console.error("Could not load uploaded products:", error);
+      console.error("Could not load products:", error);
     } finally {
       setLoadingProducts(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     refreshProducts();
-  }, []);
+  }, [refreshProducts]);
+
+  const storefrontProducts = products.filter(
+    (product) => product.isVisible
+  );
 
   return (
     <ProductContext.Provider
       value={{
         products,
+        storefrontProducts,
         loadingProducts,
         refreshProducts,
       }}

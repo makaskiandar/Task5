@@ -14,7 +14,7 @@ import {
   CircleUserRound,
   RefreshCw,
 } from "lucide-react";
-
+import BannerManager from "../BannerManager/BannerManager";
 import { useProducts } from "../../Context/ProductContext";
 
 import {
@@ -186,6 +186,7 @@ const Dashboard = () => {
           {error}
         </div>
       )}
+     
 
       {/* TOP STATISTICS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -294,19 +295,17 @@ const Dashboard = () => {
                           )}%`,
                         }}
                         title={`${item.count} orders`}
-                        className={`w-full max-w-[25px] rounded-t-xl transition-all ${
-                          item.active
+                        className={`w-full max-w-[25px] rounded-t-xl transition-all ${item.active
                             ? "bg-gradient-to-t from-[#4b56ed] to-[#737bff] shadow-md"
                             : "bg-[#f5f6fc]"
-                        }`}
+                          }`}
                       />
 
                       <span
-                        className={`text-[9px] ${
-                          item.active
+                        className={`text-[9px] ${item.active
                             ? "font-bold text-gray-600"
                             : "text-gray-400"
-                        }`}
+                          }`}
                       >
                         {item.day}
                       </span>
@@ -597,6 +596,10 @@ const Dashboard = () => {
             </div>
           </div>
         </aside>
+         {/* STOREFRONT BANNER MANAGER */}
+<div className="mb-6">
+  <BannerManager />
+</div>
       </div>
     </div>
   );

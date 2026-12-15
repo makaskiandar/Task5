@@ -9,6 +9,7 @@ import {
   BUCKET_ID,
   DATABASE_ID,
   PRODUCTS_TABLE_ID,
+  ADMIN_TEAM_ID,
 } from "../../lib/appwrite";
 
 function UploadProductModal({ onClose, onSuccess }) {
@@ -48,94 +49,104 @@ function UploadProductModal({ onClose, onSuccess }) {
     setPreview(URL.createObjectURL(file));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setError("");
+  
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setError("");
 
-    if (!image) {
-      setError("Please upload a product image.");
-      return;
-    }
+  if (!image) {
+    setError("Please upload a product image.");
+    return;
+  }
 
-    const original = Number(price);
-    const discounted = Number(discountedPrice);
+  const original = Number(price);
+  const discounted = Number(discountedPrice);
 
-    if (
-      !Number.isInteger(original) ||
-      !Number.isInteger(discounted) ||
-      original < 1 ||
-      discounted < 1 ||
-      original > 10000000 ||
-      discounted > 10000000
-    ) {
-      setError("Enter valid whole-number prices.");
-      return;
-    }
+  if (
+    !Number.isInteger(original) ||
+    !Number.isInteger(discounted) ||
+    original < 1 ||
+    discounted < 1 ||
+    original > 10000000 ||
+    discounted > 10000000
+  ) {
+    setError("Enter valid whole-number prices.");
+    return;
+  }
 
-    if (discounted >= original) {
-      setError("Discounted price must be lower than actual price.");
-      return;
-    }
+  if (discounted >= original) {
+    setError("Discounted price must be lower than actual price.");
+    return;
+  }
 
-    let uploadedFileId = null;
+  let uploadedFileId = null;
 
-    try {
-      setLoading(true);
+  try {
+    setLoading(true);
 
-      // Upload the actual image to Appwrite Storage.
-      const uploadedFile = await storage.createFile({
-        bucketId: BUCKET_ID,
-        fileId: ID.unique(),
-        file: image,
-        permissions: [
-          Permission.read(Role.any()),
-        ],
-      });
+    const uploadedFile = await storage.createFile({
+      bucketId: BUCKET_ID,
+      fileId: ID.unique(),
+      file: image,
+      permissions: [
+        Permission.read(Role.any()),
+      ],
+    });
 
-      uploadedFileId = uploadedFile.$id;
+    uploadedFileId = uploadedFile.$id;
 
-      // Save the product information in the products table.
-      await tablesDB.createRow({
-        databaseId: DATABASE_ID,
-        tableId: PRODUCTS_TABLE_ID,
-        rowId: ID.unique(),
-        data: {
-          name: name.trim(),
-          category: category.trim(),
-          description: description.trim(),
-          price: original,
-          discountedPrice: discounted,
-          imageId: uploadedFileId,
-        },
-        permissions: [
-          Permission.read(Role.any()),
-        ],
-      });
+    await tablesDB.createRow({
+      databaseId: DATABASE_ID,
+      tableId: PRODUCTS_TABLE_ID,
+      rowId: ID.unique(),
+     data: {
+  name: name.trim(),
+  category: category.trim(),
+  description: description.trim(),
+  price: original,
+  discountedPrice: discounted,
+  imageId: uploadedFileId,
+  imageUrl: String(
+    storage.getFileView({
+      bucketId: BUCKET_ID,
+      fileId: uploadedFileId,
+    })
+  ),
+  isVisible: true,
+},
+      permissions: [
+        Permission.read(Role.any()),
+        Permission.update(Role.team(ADMIN_TEAM_ID)),
+        Permission.delete(Role.team(ADMIN_TEAM_ID)),
+      ],
+    });
 
-      await onSuccess();
-      onClose();
-    } catch (err) {
-      console.error("Product upload failed:", err);
+    await onSuccess();
+    onClose();
 
-      // Remove the image if saving the product row failed.
-      if (uploadedFileId) {
-        try {
-          await storage.deleteFile({
-            bucketId: BUCKET_ID,
-            fileId: uploadedFileId,
-          });
-        } catch (deleteError) {
-          console.error("Could not remove uploaded image:", deleteError);
-        }
+  } catch (err) {
+    console.error("Product upload failed:", err);
+
+    if (uploadedFileId) {
+      try {
+        await storage.deleteFile({
+          bucketId: BUCKET_ID,
+          fileId: uploadedFileId,
+        });
+      } catch (deleteError) {
+        console.error("Could not remove uploaded image:", deleteError);
       }
-
-      setError(
-        err.message || "Something went wrong while uploading the product."
-      );
-    } finally {
-      setLoading(false);
     }
-  };
+
+    setError(
+      err.message || "Something went wrong while uploading the product."
+    );
+
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="fixed inset-0 z-[150] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">

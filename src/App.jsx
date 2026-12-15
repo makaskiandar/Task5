@@ -14,6 +14,7 @@ import Contact from "./Pages/Contact/Contact";
 import Dashboard from "./Admin/Dashboard/Dashboard";
 import Users from "./Admin/Users/Users";
 import Orders from "./Admin/Orders/Orders";
+import Products from "./Admin/Products/Products";
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="users" element={<Users />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="products" element={<Products />} />
         </Route>
       </Route>
     </Routes>
